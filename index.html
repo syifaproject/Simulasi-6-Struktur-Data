@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunia Struktur Data 🍓 · Animasi Cara Kerja Struktur Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFF4F7; --ink:#5A2A44; --soft:#A0708A;
+    --pink:#FF6F9C; --pinkbg:#FFE3EC;
+    --mint:#F0527F; --mintbg:#FFE0E9;
+    --lav:#E07BC4; --lavbg:#FBE5F5;
+    --yel:#FFC94D; --yelbg:#FFF3D6;
+    --sky:#FF8FB4; --skybg:#FFEAF1;
+    --peach:#FF8A9E; --peachbg:#FFE6EA;
+    --leaf:#4CAF6A; --leafbg:#E3F5E7;
+    --berry:#E63E6D;
+    --shadow:0 6px 0 rgba(230,62,109,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Fredoka","Poppins","Segoe UI",system-ui,sans-serif;color:var(--ink);
+    background:var(--bg);
+    background-image:radial-gradient(#FFC2D6 1.6px,transparent 1.6px);background-size:24px 24px}
+  header{text-align:center;padding:26px 16px 8px}
+  header .mascot{font-size:54px;display:inline-block;animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+  header h1{margin:4px 0 2px;font-size:clamp(26px,5vw,40px);color:var(--berry)}
+  header .berries{font-size:20px;letter-spacing:6px}
+  header .straw{display:inline-block;animation:bob 2s ease-in-out infinite}
+  header p{margin:0;color:var(--soft)}
+  .wrap{max-width:1040px;margin:0 auto;padding:10px 16px 40px}
+
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 6px}
+  .tab{border:none;cursor:pointer;font:inherit;font-weight:600;font-size:15px;padding:9px 16px;border-radius:999px;
+    background:#fff;color:var(--ink);box-shadow:var(--shadow);transition:transform .15s}
+  .tab:hover{transform:translateY(-2px)}
+  .tab.on{color:#fff}
+  .tab[data-t=array].on{background:var(--sky)} .tab[data-t=linked].on{background:var(--peach)}
+  .tab[data-t=stack].on{background:var(--pink)} .tab[data-t=queue].on{background:var(--mint)}
+  .tab[data-t=tree].on{background:var(--berry)} .tab[data-t=graph].on{background:var(--lav)}
+  .speed{text-align:center;color:var(--soft);font-size:14px;margin-bottom:8px}
+  .speed select{font:inherit;border-radius:10px;border:2px solid #eee;padding:2px 8px;background:#fff;color:var(--ink)}
+
+  .panel{display:none;background:#fff;border-radius:26px;padding:20px;box-shadow:0 10px 30px rgba(255,111,156,.18);border:3px solid #FFE0EA}
+  .panel.on{display:block;animation:fadein .35s}
+  @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .ptitle{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .ptitle .emo{font-size:42px}
+  .ptitle h2{margin:0;font-size:26px}
+  .ptitle .tag{font-size:13px;font-weight:600;padding:3px 12px;border-radius:999px;color:#fff}
+  .lead{color:var(--soft);margin:4px 0 12px}
+
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px;padding:12px;border-radius:18px;background:#FFF0F5}
+  .controls label{font-size:14px;color:var(--soft)}
+  .controls input,.controls select{font:inherit;width:74px;padding:6px 8px;border-radius:12px;border:2px solid #FFD0DF;color:var(--ink);background:#fff}
+  .controls select{width:auto}
+  .btn{border:none;cursor:pointer;font:inherit;font-weight:600;font-size:14px;padding:8px 14px;border-radius:14px;color:#fff;
+    box-shadow:0 4px 0 rgba(0,0,0,.12);transition:transform .1s,filter .15s}
+  .btn:hover{filter:brightness(1.06)} .btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .b-sky{background:var(--sky)} .b-pink{background:var(--pink)} .b-mint{background:var(--mint)}
+  .b-lav{background:var(--lav)} .b-yel{background:var(--yel);color:#3a3354} .b-peach{background:var(--peach)}
+  .b-gray{background:#D9A3B8} .b-green{background:var(--leaf)}
+  .sep{width:1px;height:26px;background:#FFD0DF;margin:0 4px}
+
+  .stage{min-height:230px;border-radius:20px;border:3px dashed #FFC9DA;padding:18px;overflow-x:auto;position:relative;display:flex;align-items:center;justify-content:safe center}
+
+  .say{display:flex;gap:10px;align-items:flex-start;margin-top:14px}
+  .say .who{font-size:34px;line-height:1}
+  .say .bubble{flex:1;background:#FFE8F0;border:2px dashed var(--pink);border-radius:18px;padding:10px 14px;min-height:46px;position:relative}
+  .say .bubble b{color:#2b2442}
+  .say .bubble .bo{display:inline-block;background:#fff;border-radius:8px;padding:0 7px;font-size:13px;font-weight:600;margin-left:4px;color:var(--lav)}
+
+  .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+  .card{border-radius:18px;padding:12px 14px}
+  .card h4{margin:0 0 6px;font-size:16px}
+  .card p,.card li{font-size:14px;margin:2px 0}
+  .card ul{margin:0;padding-left:18px}
+  .card table{width:100%;border-collapse:collapse;font-size:14px}
+  .card td{padding:3px 0;border-bottom:1px dashed rgba(0,0,0,.08)}
+  .card td:last-child{text-align:right;font-weight:600}
+
+  /* ---------- ARRAY ---------- */
+  .arr{display:flex;gap:10px}
+  .cell{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .locker{width:62px;height:72px;border-radius:14px;background:var(--skybg);border:3px solid var(--sky);display:flex;align-items:center;justify-content:center;
+    font-size:24px;font-weight:700;position:relative;transition:transform .25s,background .25s,border-color .25s}
+  .locker::before{content:"";position:absolute;top:8px;left:50%;width:22px;height:4px;margin-left:-11px;border-radius:4px;background:rgba(255,111,156,.45)}
+  .idx{font-size:14px;color:var(--soft);font-weight:600;background:#FFE8F0;border-radius:8px;padding:0 8px}
+  .locker.check{background:var(--yelbg);border-color:var(--yel);transform:translateY(-8px)}
+  .locker.found{background:var(--leafbg);border-color:var(--leaf);transform:translateY(-8px) scale(1.06)}
+  .locker.pick{background:var(--pinkbg);border-color:var(--pink);transform:translateY(-8px)}
+  .locker.pop{animation:popin .45s}
+  @keyframes popin{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+  .pointer{position:absolute;font-size:26px;transition:left .3s;top:-4px}
+
+  /* ---------- LINKED LIST ---------- */
+  .ll{display:flex;align-items:center;gap:6px;padding-top:30px}
+  .car-wrap{position:relative;display:flex;flex-direction:column;align-items:center}
+  .car{display:flex;border-radius:14px 14px 10px 10px;overflow:hidden;border:3px solid var(--peach);background:#fff;transition:transform .25s,border-color .25s}
+  .car .v{padding:12px 14px;font-size:22px;font-weight:700;background:var(--peachbg);min-width:52px;text-align:center}
+  .car .n{padding:12px 8px;font-size:12px;color:var(--soft);display:flex;align-items:center}
+  .wheels{display:flex;gap:22px;margin-top:-3px}
+  .wheels span{width:14px;height:14px;border-radius:50%;background:#B0436B;display:block}
+  .car.cur{border-color:var(--yel);transform:translateY(-6px)} .car.cur .v{background:var(--yelbg)}
+  .car.found{border-color:var(--leaf)} .car.found .v{background:var(--leafbg)}
+  .car.bye{animation:bye .7s forwards}
+  @keyframes bye{to{transform:translateY(-60px) rotate(-12deg);opacity:0}}
+  .car.pop{animation:popin .45s}
+  .ll .arrow{font-size:24px;color:var(--peach);font-weight:700}
+  .ll .null{font-weight:700;color:#fff;background:#D9A3B8;border-radius:10px;padding:6px 10px;font-size:14px}
+  .label-top{position:absolute;top:-30px;font-size:13px;font-weight:700;white-space:nowrap;padding:1px 8px;border-radius:8px}
+  .lbl-head{background:var(--peach);color:#fff}
+  .lbl-cur{background:var(--yel);color:#3a3354}
+  .engine{font-size:40px;margin-right:4px}
+
+  /* ---------- STACK ---------- */
+  .stack-zone{display:flex;align-items:flex-end;gap:20px 30px;flex-wrap:wrap;justify-content:center}
+  .jar{width:220px;height:300px;border:4px solid var(--berry);border-top:none;border-radius:0 0 30px 30px;display:flex;flex-direction:column-reverse;align-items:center;padding:8px;gap:4px;background:linear-gradient(transparent,#FFF3F7)}
+  .pancake{width:180px;height:32px;border-radius:16px;background:linear-gradient(#FFD1DF,#FF9DBD);border:3px solid #F06292;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:#8A1C46;position:relative;flex-shrink:0}
+  .pancake.top::after{content:"🍓";position:absolute;right:-6px;top:-14px;font-size:20px}
+  .pancake.drop{animation:drop .5s cubic-bezier(.3,1.4,.6,1)}
+  @keyframes drop{from{transform:translateY(-260px)}to{transform:none}}
+  .pancake.fly{animation:fly .6s forwards}
+  @keyframes fly{to{transform:translate(160px,-220px) rotate(25deg);opacity:0}}
+  .pancake.peek{box-shadow:0 0 0 5px var(--leaf)}
+  .side-note{max-width:260px;font-size:14px;color:var(--soft)}
+  .big-arrow{font-size:16px;font-weight:700;color:var(--pink)}
+
+  /* ---------- QUEUE ---------- */
+  .q-zone{width:100%}
+  .q-row{display:flex;align-items:flex-end;gap:8px;min-height:150px;padding:10px 6px;border-bottom:5px solid var(--pink);position:relative}
+  .counter{font-size:46px;margin-right:6px;text-align:center}
+  .counter small{display:block;font-size:12px;color:var(--soft)}
+  .person{display:flex;flex-direction:column;align-items:center;position:relative;transition:transform .3s}
+  .person .face{font-size:44px;line-height:1}
+  .person .ticket{background:var(--pinkbg);border:2px solid var(--pink);border-radius:10px;padding:1px 10px;font-weight:700}
+  .person.walkin{animation:walkin .6s ease-out}
+  @keyframes walkin{from{transform:translateX(260px);opacity:0}to{transform:none;opacity:1}}
+  .person.walkout{animation:walkout .7s forwards}
+  @keyframes walkout{to{transform:translateX(-200px);opacity:0}}
+  .person.peek .face{animation:wave .5s 2}
+  @keyframes wave{50%{transform:rotate(-15deg) scale(1.15)}}
+  .lbl-front{background:var(--mint);color:#fff} .lbl-rear{background:var(--lav);color:#fff}
+  .person .label-top{top:-26px}
+  .q-hint{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:6px}
+
+  /* ---------- TREE & GRAPH (SVG) ---------- */
+  svg{max-width:100%;height:auto}
+  .t-edge{stroke:#8BC79A;stroke-width:3}
+  .t-edge.on{stroke:var(--berry);stroke-width:5}
+  .t-node circle{fill:#FFE3EC;stroke:var(--berry);stroke-width:3;transition:fill .25s}
+  .t-node text{font-weight:700;font-size:16px;text-anchor:middle;dominant-baseline:central;fill:var(--ink);font-family:inherit}
+  .t-node.cur circle{fill:var(--yelbg);stroke:#E0A800;stroke-width:4}
+  .t-node.done circle{fill:#FFB3CA}
+  .t-node.found circle{fill:var(--leaf);stroke:#2E8B4B}
+  .t-node.found text{fill:#fff}
+  .t-node.new circle{animation:pulse .9s 2}
+  @keyframes pulse{50%{r:28}}
+  .leaf-deco{font-size:20px}
+  .out{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:32px;align-items:center}
+  .out .chip{background:var(--pinkbg);border:2px solid var(--pink);border-radius:10px;padding:1px 10px;font-weight:700;animation:popin .35s}
+  .out .lbl{font-size:14px;color:var(--soft);margin-right:4px}
+  .g-edge{stroke:#F7C6D6;stroke-width:4}
+  .g-edge.on{stroke:var(--berry);stroke-width:6}
+  .g-node circle{fill:#fff;stroke:var(--pink);stroke-width:4;transition:fill .25s}
+  .g-node text{font-weight:700;font-size:18px;text-anchor:middle;dominant-baseline:central;fill:var(--ink);font-family:inherit}
+  .g-node.wait circle{fill:#FFD6E3;stroke:var(--pink)}
+  .g-node.cur circle{fill:var(--yel);stroke:#E0A800}
+  .g-node.cur text{fill:#5A2A44}
+  .g-node.done circle{fill:var(--berry);stroke:#B5234E}
+  .g-node.done text{fill:#fff}
+  .g-node .house{font-size:16px}
+  .box-line{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;margin-top:6px;min-height:30px}
+  .box-line .chip{background:var(--yelbg);border:2px solid var(--yel);border-radius:10px;padding:0 9px;font-weight:700}
+
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--soft);margin-top:8px}
+  .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:var(--c)}
+
+  footer{text-align:center;color:var(--soft);font-size:14px;padding:10px 16px 30px}
+  @media (max-width:600px){ .panel{padding:14px} .locker{width:48px;height:60px;font-size:19px} .jar{width:170px} .pancake{width:140px} }
+</style>
+</head>
+<body>
+<header>
+  <div class="berries">🍓 🍰 🍓</div><div class="mascot">🐣</div>
+  <h1>Dunia Struktur Data <span class="straw">🍓</span></h1>
+  <p>Klik tombolnya, lihat datanya bergerak, dan pahami cara kerjanya bareng Pipo!</p>
+</header>
+
+<div class="wrap">
+  <nav class="tabs">
+    <button class="tab on" data-t="array">🗄️ Array</button>
+    <button class="tab" data-t="linked">🚂 Linked List</button>
+    <button class="tab" data-t="stack">🥞 Stack</button>
+    <button class="tab" data-t="queue">🐧 Queue</button>
+    <button class="tab" data-t="tree">🌳 Tree</button>
+    <button class="tab" data-t="graph">🗺️ Graph</button>
+  </nav>
+  <div class="speed">🐢 Kecepatan animasi:
+    <select id="speed"><option value="1.7">Pelan</option><option value="1" selected>Normal</option><option value="0.5">Cepat</option></select> 🐇
+  </div>
+
+  <!-- ================= ARRAY ================= -->
+  <section class="panel on" id="p-array">
+    <div class="ptitle"><span class="emo">🗄️</span><h2>Array</h2><span class="tag" style="background:var(--sky)">Loker bernomor</span></div>
+    <p class="lead">Array adalah deretan kotak berukuran tetap. Setiap kotak punya <b>nomor (indeks)</b> mulai dari 0, jadi kita bisa langsung lompat ke kotak mana pun.</p>
+    <div class="controls">
+      <label>Indeks</label><input id="a-idx" type="number" min="0" max="7" value="3">
+      <label>Nilai</label><input id="a-val" type="number" value="42">
+      <button class="btn b-sky act" onclick="arrSet()">✏️ Isi a[i] = nilai</button>
+      <button class="btn b-pink act" onclick="arrGet()">👀 Ambil a[i]</button>
+      <span class="sep"></span>
+      <button class="btn b-yel act" onclick="arrSearch()">🔍 Cari nilai</button>
+      <button class="btn b-gray act" onclick="arrRandom()">🎲 Acak isi</button>
+    </div>
+    <div class="stage"><div class="arr" id="arr"></div></div>
+    <div class="say"><div class="who">🐣</div><div class="bubble" id="say-array">Array ini punya 8 loker (indeks 0 sampai 7). Coba isi loker atau ambil isinya!</div></div>
+    <div class="info">
+      <div class="card skybg" style="background:var(--skybg)"><h4>🧠 Analogi</h4><p>Loker sekolah bernomor. Mau ambil barang di loker 5? Langsung ke loker 5, nggak perlu buka loker 0–4 dulu.</p></div>
+      <div class="card" style="background:var(--yelbg)"><h4>⏱️ Kompleksitas</h4><table>
+        <tr><td>Akses a[i]</td><td>O(1)</td></tr><tr><td>Ubah a[i]</td><td>O(1)</td></tr>
+        <tr><td>Cari nilai (sequential)</td><td>O(n)</td></tr><tr><td>Sisip/hapus di tengah</td><td>O(n)</td></tr></table></div>
+      <div class="card" style="background:var(--pinkbg)"><h4>📍 Dipakai di mana?</h4><ul><li>Daftar nilai siswa satu kelas</li><li>Piksel gambar</li><li>Data harian dalam seminggu</li></ul></div>
+    </div>
+  </section>
+
+  <!-- ================= LINKED LIST ================= -->
+  <section class="panel" id="p-linked">
+    <div class="ptitle"><span class="emo">🚂</span><h2>Linked List</h2><span class="tag" style="background:var(--peach)">Kereta gerbong</span></div>
+    <p class="lead">Setiap <b>node</b> (gerbong) berisi <b>data</b> dan <b>pointer next</b> yang menunjuk ke gerbong berikutnya. Gerbong terakhir menunjuk ke <b>NULL</b>.</p>
+    <div class="controls">
+      <label>Nilai</label><input id="l-val" type="number" value="7">
+      <button class="btn b-peach act" onclick="llFront()">⬅️ Tambah di depan</button>
+      <button class="btn b-sky act" onclick="llBack()">➡️ Tambah di belakang</button>
+      <button class="btn b-yel act" onclick="llSearch()">🔍 Cari</button>
+      <button class="btn b-pink act" onclick="llDelete()">🗑️ Hapus nilai</button>
+      <button class="btn b-gray act" onclick="llReset()">🔄 Reset</button>
+    </div>
+    <div class="stage"><div class="ll" id="ll"></div></div>
+    <div class="say"><div class="who">🐣</div><div class="bubble" id="say-linked">Kereta ini dimulai dari <b>HEAD</b>. Untuk sampai ke gerbong tertentu, kita harus jalan dari depan mengikuti pointer satu per satu.</div></div>
+    <div class="info">
+      <div class="card" style="background:var(--peachbg)"><h4>🧠 Analogi</h4><p>Kereta api: setiap gerbong dikaitkan ke gerbong berikutnya. Menambah gerbong cukup dengan memasang kaitan baru, tanpa menggeser gerbong lain.</p></div>
+      <div class="card" style="background:var(--yelbg)"><h4>⏱️ Kompleksitas</h4><table>
+        <tr><td>Tambah di depan</td><td>O(1)</td></tr><tr><td>Tambah di belakang*</td><td>O(n)</td></tr>
+        <tr><td>Cari nilai</td><td>O(n)</td></tr><tr><td>Hapus nilai</td><td>O(n)</td></tr></table>
+        <p style="font-size:12px;color:var(--soft)">*Bisa O(1) kalau kita juga menyimpan pointer ke gerbong terakhir (tail).</p></div>
+      <div class="card" style="background:var(--mintbg)"><h4>📍 Dipakai di mana?</h4><ul><li>Playlist lagu (next song)</li><li>Riwayat halaman (next/previous)</li><li>Dasar untuk membuat stack &amp; queue</li></ul></div>
+    </div>
+  </section>
+
+  <!-- ================= STACK ================= -->
+  <section class="panel" id="p-stack">
+    <div class="ptitle"><span class="emo">🥞</span><h2>Stack</h2><span class="tag" style="background:var(--pink)">LIFO · tumpukan pancake</span></div>
+    <p class="lead">Stack hanya bisa diakses dari <b>atas</b> (top). Yang <b>terakhir masuk</b> akan <b>pertama keluar</b>: <b>LIFO</b> (<i>Last In, First Out</i>).</p>
+    <div class="controls">
+      <label>Nilai</label><input id="s-val" type="number" value="5">
+      <button class="btn b-pink act" onclick="stPush()">⬇️ Push</button>
+      <button class="btn b-lav act" onclick="stPop()">⬆️ Pop</button>
+      <button class="btn b-mint act" onclick="stPeek()">👀 Peek (lihat atas)</button>
+      <button class="btn b-gray act" onclick="stReset()">🔄 Kosongkan</button>
+    </div>
+    <div class="stage">
+      <div class="stack-zone">
+        <div class="jar" id="jar"></div>
+        <div class="side-note"><div class="big-arrow">⬇️ Push = taruh di atas<br>⬆️ Pop = ambil dari atas</div><p>🍓 = posisi <b>top</b> (stroberi di puncak!)<br>Kapasitas: 7 pancake</p><p id="s-size"></p></div>
+      </div>
+    </div>
+    <div class="say"><div class="who">🐣</div><div class="bubble" id="say-stack">Piringnya masih kosong. Yuk <b>push</b> pancake pertama!</div></div>
+    <div class="info">
+      <div class="card" style="background:var(--pinkbg)"><h4>🧠 Analogi</h4><p>Tumpukan pancake: pancake baru ditaruh di paling atas, dan yang dimakan duluan juga yang paling atas.</p></div>
+      <div class="card" style="background:var(--yelbg)"><h4>⏱️ Kompleksitas</h4><table>
+        <tr><td>Push</td><td>O(1)</td></tr><tr><td>Pop</td><td>O(1)</td></tr><tr><td>Peek</td><td>O(1)</td></tr></table></div>
+      <div class="card" style="background:var(--lavbg)"><h4>📍 Dipakai di mana?</h4><ul><li>Tombol <b>Undo</b> (Ctrl+Z)</li><li>Tombol <b>Back</b> di browser</li><li>Pemanggilan fungsi (call stack)</li></ul></div>
+    </div>
+  </section>
+
+  <!-- ================= QUEUE ================= -->
+  <section class="panel" id="p-queue">
+    <div class="ptitle"><span class="emo">🐧</span><h2>Queue</h2><span class="tag" style="background:var(--mint)">FIFO · antrean</span></div>
+    <p class="lead">Queue seperti antrean: masuk dari <b>belakang</b> (rear), keluar dari <b>depan</b> (front). Yang <b>pertama datang</b> akan <b>pertama dilayani</b>: <b>FIFO</b> (<i>First In, First Out</i>).</p>
+    <div class="controls">
+      <label>Nomor tiket</label><input id="q-val" type="number" value="1">
+      <button class="btn b-mint act" onclick="qEnq()">➕ Enqueue (masuk antrean)</button>
+      <button class="btn b-pink act" onclick="qDeq()">✅ Dequeue (dilayani)</button>
+      <button class="btn b-yel act" onclick="qPeek()">👀 Peek (siapa paling depan?)</button>
+      <button class="btn b-gray act" onclick="qReset()">🔄 Kosongkan</button>
+    </div>
+    <div class="stage">
+      <div class="q-zone">
+        <div class="q-row" id="qrow"></div>
+        <div class="q-hint"><span>⬅️ keluar dari FRONT</span><span>masuk dari REAR ⬅️</span></div>
+      </div>
+    </div>
+    <div class="say"><div class="who">🐣</div><div class="bubble" id="say-queue">Toko kue stroberi sudah buka! 🍰🍓 Tambahkan teman-teman ke antrean dengan <b>Enqueue</b>.</div></div>
+    <div class="info">
+      <div class="card" style="background:var(--mintbg)"><h4>🧠 Analogi</h4><p>Antre di kasir: yang datang duluan dilayani duluan. Yang baru datang selalu berdiri di paling belakang.</p></div>
+      <div class="card" style="background:var(--yelbg)"><h4>⏱️ Kompleksitas</h4><table>
+        <tr><td>Enqueue</td><td>O(1)</td></tr><tr><td>Dequeue</td><td>O(1)</td></tr><tr><td>Peek</td><td>O(1)</td></tr></table></div>
+      <div class="card" style="background:var(--skybg)"><h4>📍 Dipakai di mana?</h4><ul><li>Antrean dokumen di printer</li><li>Antrean pesan / chat</li><li>Penelusuran BFS di graph</li></ul></div>
+    </div>
+  </section>
+
+  <!-- ================= TREE ================= -->
+  <section class="panel" id="p-tree">
+    <div class="ptitle"><span class="emo">🌳</span><h2>Tree (Binary Search Tree)</h2><span class="tag" style="background:var(--berry)">pohon stroberi bercabang</span></div>
+    <p class="lead">Tree dimulai dari satu <b>root</b> (akar) yang bercabang ke <b>anak-anaknya</b>. Pada <b>Binary Search Tree</b>, setiap node punya maksimal 2 anak: nilai yang <b>lebih kecil ke kiri</b>, yang <b>lebih besar ke kanan</b>.</p>
+    <div class="controls">
+      <label>Nilai</label><input id="t-val" type="number" value="35">
+      <button class="btn b-green act" onclick="trInsert()">🌱 Insert</button>
+      <button class="btn b-yel act" onclick="trSearch()">🔍 Cari</button>
+      <span class="sep"></span>
+      <button class="btn b-sky act" onclick="trTraverse('in')">Inorder</button>
+      <button class="btn b-lav act" onclick="trTraverse('pre')">Preorder</button>
+      <button class="btn b-pink act" onclick="trTraverse('post')">Postorder</button>
+      <button class="btn b-gray act" onclick="trReset()">🔄 Reset</button>
+    </div>
+    <div class="stage" style="display:block"><svg id="tsvg" viewBox="0 0 800 360"></svg>
+      <div class="out" id="t-out"></div></div>
+    <div class="say"><div class="who">🐣</div><div class="bubble" id="say-tree">Pohon contoh sudah ditanam 🌱. Coba <b>insert</b> angka baru dan lihat ke mana dia berjalan!</div></div>
+    <div class="info">
+      <div class="card" style="background:var(--pinkbg)"><h4>🧠 Analogi</h4><p>Silsilah keluarga atau folder di komputer: satu folder utama berisi sub-folder, sub-folder berisi sub-folder lagi.</p></div>
+      <div class="card" style="background:var(--yelbg)"><h4>⏱️ Kompleksitas (BST)</h4><table>
+        <tr><td>Insert / cari (rata-rata)</td><td>O(log n)</td></tr><tr><td>Insert / cari (terburuk, pohon miring)</td><td>O(n)</td></tr><tr><td>Traversal</td><td>O(n)</td></tr></table></div>
+      <div class="card" style="background:var(--lavbg)"><h4>🧭 Urutan traversal</h4><ul><li><b>Inorder</b>: kiri → akar → kanan (hasilnya urut!)</li><li><b>Preorder</b>: akar → kiri → kanan</li><li><b>Postorder</b>: kiri → kanan → akar</li></ul></div>
+    </div>
+  </section>
+
+  <!-- ================= GRAPH ================= -->
+  <section class="panel" id="p-graph">
+    <div class="ptitle"><span class="emo">🗺️</span><h2>Graph</h2><span class="tag" style="background:var(--lav)">peta kota</span></div>
+    <p class="lead">Graph terdiri dari <b>simpul</b> (node/vertex) yang dihubungkan oleh <b>sisi</b> (edge). Berbeda dengan tree, di graph hubungannya bebas dan bisa membentuk lingkaran (cycle).</p>
+    <div class="controls">
+      <label>Mulai dari</label><select id="g-start"></select>
+      <button class="btn b-lav act" onclick="gRun('bfs')">🌊 BFS (melebar)</button>
+      <button class="btn b-pink act" onclick="gRun('dfs')">🕳️ DFS (mendalam)</button>
+      <button class="btn b-gray act" onclick="gReset()">🔄 Reset</button>
+    </div>
+    <div class="stage" style="display:block"><svg id="gsvg" viewBox="0 0 700 380"></svg>
+      <div class="box-line" id="g-box"></div>
+      <div class="out" id="g-out"></div>
+      <div class="legend"><span style="--c:#fff;border:1px solid #ccc">belum dikunjungi</span><span style="--c:#FFD6E3">menunggu giliran</span><span style="--c:var(--yel)">sedang dikunjungi</span><span style="--c:var(--berry)">selesai dikunjungi</span></div>
+    </div>
+    <div class="say"><div class="who">🐣</div><div class="bubble" id="say-graph">Ini peta 7 rumah teman Pipo 🏠. Pilih rumah awal, lalu jalankan <b>BFS</b> atau <b>DFS</b> untuk mengunjungi semuanya!</div></div>
+    <div class="info">
+      <div class="card" style="background:var(--lavbg)"><h4>🧠 Analogi</h4><p>Peta kota: rumah-rumah (node) dihubungkan jalan (edge). Satu rumah bisa terhubung ke banyak rumah lain.</p></div>
+      <div class="card" style="background:var(--yelbg)"><h4>🌊 BFS vs 🕳️ DFS</h4><ul><li><b>BFS</b>: kunjungi semua tetangga dulu, baru tetangganya tetangga. Pakai <b>queue</b>.</li><li><b>DFS</b>: jalan sedalam mungkin dulu, baru mundur. Pakai <b>stack</b>/rekursi.</li></ul></div>
+      <div class="card" style="background:var(--pinkbg)"><h4>⏱️ &amp; 📍</h4><table><tr><td>BFS / DFS</td><td>O(V + E)</td></tr></table><p style="margin-top:6px">Dipakai di Google Maps, jaringan pertemanan media sosial, dan rute internet.</p></div>
+    </div>
+  </section>
+</div>
+
+<footer>Dibuat oleh <b>Rayi Syifa Adriana Firmansyah, S.Kom.</b> · MCS101 Topics in Programming · Pertemuan 10: Struktur Data 🍓💕</footer>
+
+<script>
+/* ================= UTIL ================= */
+const $ = id => document.getElementById(id);
+const speed = () => parseFloat($('speed').value);
+const sleep = ms => new Promise(r => setTimeout(r, ms * speed()));
+let busy = false;
+async function run(fn){
+  if (busy) return;
+  busy = true; document.querySelectorAll('.act').forEach(b => b.disabled = true);
+  try { await fn(); } finally { busy = false; document.querySelectorAll('.act').forEach(b => b.disabled = false); }
+}
+function say(id, html){ $('say-' + id).innerHTML = html; }
+const O = t => `<span class="bo">${t}</span>`;
+function num(id){ const v = $(id).value.trim(); if (v === '' || isNaN(+v)) return null; return +v; }
+
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  if (busy) return;
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + t.dataset.t));
+});
+
+/* ================= ARRAY ================= */
+let arr = [12, 7, 25, 3, 18, 9, 30, 5];
+function renderArr(cls = {}, popIdx = -1){
+  $('arr').innerHTML = arr.map((v, i) =>
+    `<div class="cell"><div class="locker ${cls[i] || ''} ${i === popIdx ? 'pop' : ''}">${v}</div><div class="idx">${i}</div></div>`).join('');
+}
+function getIdx(){
+  const i = num('a-idx');
+  if (i === null || i < 0 || i > 7 || !Number.isInteger(i)) { say('array', '😵 Indeks harus bilangan bulat dari <b>0 sampai 7</b>. Di luar itu, lokernya nggak ada! (index out of bounds)'); return null; }
+  return i;
+}
+function arrSet(){ run(async () => {
+  const i = getIdx(); if (i === null) return;
+  const v = num('a-val'); if (v === null) { say('array', 'Isi dulu nilainya ya 🙏'); return; }
+  renderArr({[i]: 'pick'});
+  say('array', `Lompat langsung ke loker <b>${i}</b>… tanpa perlu membuka loker lain! ✨`);
+  await sleep(700);
+  const old = arr[i]; arr[i] = v;
+  renderArr({[i]: 'found'}, i);
+  say('array', `<b>a[${i}] = ${v}</b>. Isi lama (${old}) diganti dengan ${v}. Cukup 1 langkah, berapa pun panjang arraynya ${O('O(1)')}`);
+  await sleep(900); renderArr();
+});}
+function arrGet(){ run(async () => {
+  const i = getIdx(); if (i === null) return;
+  renderArr({[i]: 'found'});
+  say('array', `<b>a[${i}]</b> berisi <b>${arr[i]}</b>. Komputer tahu alamat loker ${i} dengan rumus sederhana, jadi aksesnya instan ${O('O(1)')}`);
+  await sleep(1200); renderArr();
+});}
+function arrSearch(){ run(async () => {
+  const v = num('a-val'); if (v === null) { say('array', 'Isi dulu nilai yang mau dicari 🔍'); return; }
+  for (let i = 0; i < arr.length; i++){
+    renderArr({[i]: 'check'});
+    say('array', `Cek loker ${i}: apakah <b>${arr[i]}</b> = ${v}? ${arr[i] === v ? '✅' : '❌'}`);
+    await sleep(650);
+    if (arr[i] === v){
+      renderArr({[i]: 'found'});
+      say('array', `🎉 Ketemu! <b>${v}</b> ada di indeks <b>${i}</b>, setelah ${i + 1} kali pengecekan. Mencari nilai harus cek satu-satu ${O('O(n)')}`);
+      await sleep(1300); renderArr(); return;
+    }
+  }
+  renderArr();
+  say('array', `😢 <b>${v}</b> tidak ada di array. Sudah cek semua ${arr.length} loker ${O('O(n)')}`);
+});}
+function arrRandom(){ run(async () => {
+  arr = arr.map(() => Math.floor(Math.random() * 50) + 1);
+  renderArr(); document.querySelectorAll('#arr .locker').forEach(l => l.classList.add('pop'));
+  say('array', 'Isi loker sudah diacak 🎲');
+});}
+renderArr();
+
+/* ================= LINKED LIST ================= */
+let llNodes = [], llId = 0;
+function llInit(){ llNodes = [3, 8, 15].map(v => ({id: llId++, v})); }
+function renderLL(cls = {}, curId = null, popId = null){
+  let h = '<span class="engine">🚂</span>';
+  if (!llNodes.length) h += '<span class="null">HEAD → NULL</span>';
+  llNodes.forEach((n, k) => {
+    const labels = (k === 0 ? '<span class="label-top lbl-head">HEAD</span>' : '') +
+                   (n.id === curId ? `<span class="label-top lbl-cur" style="${k === 0 ? 'top:-54px' : ''}">cur 👇</span>` : '');
+    h += `<div class="car-wrap">${labels}<div class="car ${cls[n.id] || ''} ${n.id === curId ? 'cur' : ''} ${n.id === popId ? 'pop' : ''}">
+      <div class="v">${n.v}</div><div class="n">next</div></div><div class="wheels"><span></span><span></span></div></div><span class="arrow">➜</span>`;
+  });
+  if (llNodes.length) h += '<span class="null">NULL</span>';
+  $('ll').innerHTML = h;
+}
+function llVal(){ const v = num('l-val'); if (v === null) say('linked', 'Isi dulu nilainya ya 🙏'); return v; }
+function llFull(){ if (llNodes.length >= 8) { say('linked', '🚃 Keretanya sudah penuh (maks 8 gerbong di layar). Hapus dulu salah satu ya!'); return true; } return false; }
+function llFront(){ run(async () => {
+  const v = llVal(); if (v === null || llFull()) return;
+  const n = {id: llId++, v};
+  say('linked', `1️⃣ Buat gerbong baru berisi <b>${v}</b>. 2️⃣ Pointer next-nya menunjuk ke HEAD lama. 3️⃣ HEAD pindah ke gerbong baru.`);
+  llNodes.unshift(n); renderLL({}, null, n.id);
+  await sleep(900);
+  say('linked', `Selesai! Tambah di depan tidak perlu menggeser gerbong lain, cukup ubah 1–2 pointer ${O('O(1)')}`);
+});}
+function llBack(){ run(async () => {
+  const v = llVal(); if (v === null || llFull()) return;
+  for (const n of llNodes){
+    renderLL({}, n.id);
+    say('linked', `Jalan dari HEAD mencari gerbong terakhir… sekarang di <b>${n.v}</b>. Next-nya ${n === llNodes[llNodes.length - 1] ? '<b>NULL</b>, berarti ini gerbong terakhir! 🛑' : 'masih ada gerbong lain, lanjut ➜'}`);
+    await sleep(700);
+  }
+  const n = {id: llId++, v}; llNodes.push(n); renderLL({}, null, n.id);
+  say('linked', `Gerbong <b>${v}</b> dikaitkan di belakang, dan next-nya menunjuk ke NULL. Karena harus jalan dari depan dulu, ini butuh ${O('O(n)')}`);
+});}
+function llSearch(){ run(async () => {
+  const v = llVal(); if (v === null) return;
+  for (const [k, n] of llNodes.entries()){
+    renderLL({}, n.id);
+    say('linked', `Cek gerbong ke-${k + 1}: <b>${n.v}</b> = ${v}? ${n.v === v ? '✅' : '❌ ikuti pointer next ➜'}`);
+    await sleep(700);
+    if (n.v === v){ renderLL({[n.id]: 'found'}); say('linked', `🎉 Ketemu <b>${v}</b> di gerbong ke-${k + 1}. Linked list tidak punya indeks, jadi harus jalan satu-satu ${O('O(n)')}`); return; }
+  }
+  renderLL(); say('linked', `😢 Sampai NULL, <b>${v}</b> tidak ditemukan ${O('O(n)')}`);
+});}
+function llDelete(){ run(async () => {
+  const v = llVal(); if (v === null) return;
+  for (const [k, n] of llNodes.entries()){
+    renderLL({}, n.id);
+    say('linked', `Cari gerbong berisi <b>${v}</b>… cek <b>${n.v}</b> ${n.v === v ? '✅ ketemu!' : '❌'}`);
+    await sleep(650);
+    if (n.v === v){
+      renderLL({[n.id]: 'bye'});
+      const prev = llNodes[k - 1], next = llNodes[k + 1];
+      say('linked', `👋 Gerbong <b>${v}</b> dilepas. ${prev ? `Pointer next milik <b>${prev.v}</b>` : '<b>HEAD</b>'} sekarang langsung menunjuk ke ${next ? `<b>${next.v}</b>` : '<b>NULL</b>'}.`);
+      await sleep(800);
+      llNodes.splice(k, 1); renderLL();
+      await sleep(600);
+      say('linked', `Selesai! Gerbong lain tidak perlu digeser, cukup ubah 1 pointer. Tapi mencarinya tetap ${O('O(n)')}`);
+      return;
+    }
+  }
+  renderLL(); say('linked', `😢 Tidak ada gerbong berisi <b>${v}</b>, jadi tidak ada yang dihapus.`);
+});}
+function llReset(){ run(async () => { llInit(); renderLL(); say('linked', 'Kereta kembali seperti semula 🚂'); }); }
+llInit(); renderLL();
+
+/* ================= STACK ================= */
+let stack = [];
+function renderStack(anim = null, peek = false){
+  $('jar').innerHTML = stack.map((v, i) => {
+    const top = i === stack.length - 1;
+    return `<div class="pancake ${top ? 'top' : ''} ${top && anim ? anim : ''} ${top && peek ? 'peek' : ''}">${v}</div>`;
+  }).join('');
+  $('s-size').innerHTML = `Isi sekarang: <b>${stack.length}</b> / 7`;
+}
+function stPush(){ run(async () => {
+  const v = num('s-val'); if (v === null) { say('stack', 'Isi dulu nilainya ya 🙏'); return; }
+  if (stack.length >= 7){ say('stack', '🚫 <b>Stack Overflow!</b> Tumpukannya sudah penuh, nggak muat lagi.'); return; }
+  stack.push(v); renderStack('drop');
+  say('stack', `<b>Push(${v})</b>: pancake ${v} ditaruh di paling atas dan sekarang jadi <b>top</b> 🍓 ${O('O(1)')}`);
+  $('s-val').value = v + Math.floor(Math.random() * 5) + 1;
+  await sleep(500);
+});}
+function stPop(){ run(async () => {
+  if (!stack.length){ say('stack', '🚫 <b>Stack Underflow!</b> Tumpukannya kosong, nggak ada yang bisa di-pop.'); return; }
+  const v = stack[stack.length - 1];
+  renderStack('fly');
+  say('stack', `<b>Pop()</b> mengambil <b>${v}</b>, yaitu pancake yang <b>terakhir masuk</b>. Inilah LIFO! 😋 ${O('O(1)')}`);
+  await sleep(600);
+  stack.pop(); renderStack();
+  if (stack.length) say('stack', `Pancake <b>${v}</b> sudah dimakan 😋. Top sekarang: <b>${stack[stack.length - 1]}</b> ${O('O(1)')}`);
+});}
+function stPeek(){ run(async () => {
+  if (!stack.length){ say('stack', 'Stack kosong, belum ada yang bisa diintip 👀'); return; }
+  renderStack(null, true);
+  say('stack', `<b>Peek()</b>: yang paling atas adalah <b>${stack[stack.length - 1]}</b>. Cuma dilihat, tidak diambil ${O('O(1)')}`);
+  await sleep(1200); renderStack();
+});}
+function stReset(){ run(async () => { stack = []; renderStack(); say('stack', 'Piring kosong lagi. Siap diisi pancake baru 🥞'); }); }
+renderStack();
+
+/* ================= QUEUE ================= */
+const faces = ['🐱','🐶','🐰','🐼','🐸','🐥','🦊','🐨','🐯','🐷','🐵','🐧'];
+let queue = [], faceI = 0;
+function renderQ(anim = {}, peekFront = false){
+  let h = '<div class="counter">🍰<small>KASIR</small></div>';
+  h += queue.map((p, k) => {
+    const lab = (k === 0 ? '<span class="label-top lbl-front">FRONT</span>' : '') +
+                (k === queue.length - 1 && queue.length > 1 ? '<span class="label-top lbl-rear">REAR</span>' : '') +
+                (k === 0 && queue.length === 1 ? '<span class="label-top lbl-rear" style="top:-50px">REAR</span>' : '');
+    return `<div class="person ${anim[k] || ''} ${k === 0 && peekFront ? 'peek' : ''}">${lab}<div class="face">${p.f}</div><div class="ticket">${p.v}</div></div>`;
+  }).join('');
+  if (!queue.length) h += '<span style="color:var(--soft);align-self:center">(antrean kosong)</span>';
+  $('qrow').innerHTML = h;
+}
+function qEnq(){ run(async () => {
+  const v = num('q-val'); if (v === null) { say('queue', 'Isi dulu nomor tiketnya 🎫'); return; }
+  if (queue.length >= 7){ say('queue', '🚫 Antrean penuh! (<b>Queue Overflow</b>)'); return; }
+  queue.push({v, f: faces[faceI++ % faces.length]});
+  renderQ({[queue.length - 1]: 'walkin'});
+  say('queue', `<b>Enqueue(${v})</b>: ${queue[queue.length - 1].f} datang dan berdiri di <b>paling belakang</b> (REAR) ${O('O(1)')}`);
+  $('q-val').value = v + 1;
+  await sleep(600);
+});}
+function qDeq(){ run(async () => {
+  if (!queue.length){ say('queue', '🚫 Antrean kosong, tidak ada yang bisa dilayani (<b>Queue Underflow</b>).'); return; }
+  const p = queue[0];
+  renderQ({0: 'walkout'});
+  say('queue', `<b>Dequeue()</b>: ${p.f} tiket <b>${p.v}</b> dilayani duluan karena <b>datang paling awal</b>. Inilah FIFO! 🍰 ${O('O(1)')}`);
+  await sleep(700);
+  queue.shift(); renderQ();
+  if (queue.length) say('queue', `${p.f} pulang bawa kue stroberi 🍰. Sekarang yang paling depan: ${queue[0].f} tiket <b>${queue[0].v}</b>. Semua maju satu langkah.`);
+});}
+function qPeek(){ run(async () => {
+  if (!queue.length){ say('queue', 'Antrean kosong, belum ada yang bisa diintip 👀'); return; }
+  renderQ({}, true);
+  say('queue', `<b>Peek()</b>: yang paling depan adalah ${queue[0].f} tiket <b>${queue[0].v}</b>. Cuma dilihat, belum dilayani ${O('O(1)')}`);
+  await sleep(1100); renderQ();
+});}
+function qReset(){ run(async () => { queue = []; renderQ(); say('queue', 'Antrean dikosongkan. Kasir siap melayani lagi 🍰'); }); }
+renderQ();
+
+/* ================= TREE (BST) ================= */
+let root = null;
+function mk(v){ return {v, l: null, r: null}; }
+function insPlain(v){
+  if (!root){ root = mk(v); return; }
+  let c = root;
+  while (true){
+    if (v < c.v){ if (!c.l){ c.l = mk(v); return; } c = c.l; }
+    else { if (!c.r){ c.r = mk(v); return; } c = c.r; }
+  }
+}
+function count(n){ return n ? 1 + count(n.l) + count(n.r) : 0; }
+function layout(){
+  const pos = new Map(); let i = 0;
+  const total = count(root);
+  (function walk(n, d){ if (!n) return; walk(n.l, d + 1); pos.set(n, {x: (++i) * 800 / (total + 1), y: 45 + d * 72}); walk(n.r, d + 1); })(root, 0);
+  return pos;
+}
+function renderTree(st = {}){
+  const pos = layout(); let e = '', nd = '';
+  (function walk(n){
+    if (!n) return;
+    const p = pos.get(n);
+    for (const c of [n.l, n.r]) if (c){
+      const q = pos.get(c);
+      e += `<line class="t-edge ${st.edges && st.edges.has(c) ? 'on' : ''}" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`;
+      walk(c);
+    }
+    let cls = '';
+    if (st.done && st.done.has(n)) cls = 'done';
+    if (st.cur === n) cls = 'cur';
+    if (st.found === n) cls = 'found';
+    if (st.newN === n) cls += ' new';
+    nd += `<g class="t-node ${cls}"><circle cx="${p.x}" cy="${p.y}" r="22"/><text x="${p.x}" y="${p.y}">${n.v}</text>
+      ${!n.l && !n.r ? `<text class="leaf-deco" x="${p.x + 20}" y="${p.y - 20}">🍓</text>` : ''}</g>`;
+  })(root);
+  if (root){ const p = pos.get(root); nd += `<text x="${p.x}" y="${p.y - 36}" text-anchor="middle" font-size="13" font-weight="700" fill="#E63E6D">ROOT</text>`; }
+  $('tsvg').innerHTML = e + nd;
+}
+function trReset(){ run(async () => {
+  root = null; [50, 30, 70, 20, 40, 60, 80].forEach(insPlain);
+  $('t-out').innerHTML = ''; renderTree();
+  say('tree', 'Pohon contoh sudah ditanam 🌱. Coba <b>insert</b> angka baru dan lihat ke mana dia berjalan!');
+});}
+async function walkTo(v, mode){
+  let c = root, edges = new Set(), depth = 0;
+  while (c){
+    renderTree({cur: c, edges});
+    if (v === c.v) return {node: c, depth};
+    const left = v < c.v;
+    say('tree', `Bandingkan <b>${v}</b> dengan <b>${c.v}</b>: ${v} ${left ? '&lt;' : '&gt;'} ${c.v}, jadi belok ke <b>${left ? 'KIRI ⬅️' : 'KANAN ➡️'}</b>`);
+    await sleep(900);
+    const nx = left ? c.l : c.r;
+    if (!nx) return {parent: c, left, edges, depth: depth + 1};
+    edges.add(nx); c = nx; depth++;
+  }
+  return {depth: 0};
+}
+function trInsert(){ run(async () => {
+  const v = num('t-val'); if (v === null){ say('tree', 'Isi dulu nilainya ya 🙏'); return; }
+  $('t-out').innerHTML = '';
+  if (!root){ root = mk(v); renderTree({newN: root}); say('tree', `Pohon masih kosong, jadi <b>${v}</b> langsung jadi ROOT 🌱`); return; }
+  if (count(root) >= 15){ say('tree', '🌳 Pohonnya sudah rimbun (maks 15 node). Klik Reset dulu ya!'); return; }
+  const r = await walkTo(v);
+  if (r.node){ renderTree({found: r.node}); say('tree', `<b>${v}</b> sudah ada di pohon. BST tidak menyimpan nilai kembar 🙅`); return; }
+  if (r.depth > 4){ renderTree(); say('tree', '🌳 Cabangnya sudah terlalu dalam untuk layar ini. Coba angka lain atau Reset!'); return; }
+  const n = mk(v); if (r.left) r.parent.l = n; else r.parent.r = n;
+  r.edges.add(n);
+  renderTree({newN: n, edges: r.edges, found: n});
+  say('tree', `🌱 Tempat kosong ditemukan! <b>${v}</b> jadi anak <b>${r.left ? 'kiri' : 'kanan'}</b> dari <b>${r.parent.v}</b>. Cukup menelusuri 1 jalur dari root ${O('rata-rata O(log n)')}`);
+  $('t-val').value = Math.floor(Math.random() * 99) + 1;
+});}
+function trSearch(){ run(async () => {
+  const v = num('t-val'); if (v === null){ say('tree', 'Isi dulu nilai yang mau dicari 🔍'); return; }
+  $('t-out').innerHTML = '';
+  if (!root){ say('tree', 'Pohonnya kosong 🍂'); return; }
+  const r = await walkTo(v);
+  if (r.node){ renderTree({found: r.node}); say('tree', `🎉 Ketemu <b>${v}</b>! Setiap belokan membuang separuh pohon, mirip binary search ${O('rata-rata O(log n)')}`); }
+  else { renderTree({edges: r.edges}); say('tree', `😢 Sampai ujung cabang, <b>${v}</b> tidak ditemukan.`); }
+});}
+function trTraverse(kind){ run(async () => {
+  if (!root){ say('tree', 'Pohonnya kosong 🍂'); return; }
+  const order = [];
+  (function w(n){ if (!n) return;
+    if (kind === 'pre') order.push(n);
+    w(n.l); if (kind === 'in') order.push(n); w(n.r);
+    if (kind === 'post') order.push(n);
+  })(root);
+  const name = {in: 'Inorder (kiri → akar → kanan)', pre: 'Preorder (akar → kiri → kanan)', post: 'Postorder (kiri → kanan → akar)'}[kind];
+  const done = new Set();
+  $('t-out').innerHTML = `<span class="lbl">${name}:</span>`;
+  for (const n of order){
+    renderTree({cur: n, done});
+    say('tree', `<b>${name}</b>: kunjungi <b>${n.v}</b>`);
+    $('t-out').insertAdjacentHTML('beforeend', `<span class="chip">${n.v}</span>`);
+    await sleep(650); done.add(n);
+  }
+  renderTree({done});
+  say('tree', kind === 'in'
+    ? `✨ Lihat! Hasil <b>inorder</b> pada BST selalu <b>terurut dari kecil ke besar</b>. Semua node dikunjungi sekali ${O('O(n)')}`
+    : `Selesai! Semua ${order.length} node dikunjungi tepat sekali ${O('O(n)')}`);
+});}
+root = null; [50, 30, 70, 20, 40, 60, 80].forEach(insPlain); renderTree();
+
+/* ================= GRAPH ================= */
+const G = {
+  A: {x: 110, y: 90}, B: {x: 300, y: 60}, C: {x: 500, y: 90}, D: {x: 140, y: 270},
+  E: {x: 330, y: 210}, F: {x: 580, y: 250}, G: {x: 380, y: 330}
+};
+const E = [['A','B'],['A','D'],['B','C'],['B','E'],['C','F'],['D','E'],['E','F'],['D','G'],['E','G']];
+const adj = {}; Object.keys(G).forEach(k => adj[k] = []);
+E.forEach(([a, b]) => { adj[a].push(b); adj[b].push(a); });
+Object.values(adj).forEach(l => l.sort());
+$('g-start').innerHTML = Object.keys(G).map(k => `<option>${k}</option>`).join('');
+const ekey = (a, b) => [a, b].sort().join('');
+function renderG(st = {}){
+  let h = '';
+  for (const [a, b] of E) h += `<line class="g-edge ${st.edges && st.edges.has(ekey(a, b)) ? 'on' : ''}" x1="${G[a].x}" y1="${G[a].y}" x2="${G[b].x}" y2="${G[b].y}"/>`;
+  for (const k in G){
+    let cls = '';
+    if (st.wait && st.wait.has(k)) cls = 'wait';
+    if (st.done && st.done.has(k)) cls = 'done';
+    if (st.cur === k) cls = 'cur';
+    h += `<g class="g-node ${cls}"><circle cx="${G[k].x}" cy="${G[k].y}" r="28"/><text x="${G[k].x}" y="${G[k].y}">${k}</text>
+      <text class="house" x="${G[k].x + 24}" y="${G[k].y - 26}">🏠</text></g>`;
+  }
+  $('gsvg').innerHTML = h;
+}
+function gBox(label, items){ $('g-box').innerHTML = `<b>${label}:</b> ` + (items.length ? items.map(x => `<span class="chip">${x}</span>`).join('') : '<span style="color:var(--soft)">(kosong)</span>'); }
+function gOut(list){ $('g-out').innerHTML = '<span class="lbl">Urutan kunjungan:</span>' + list.map(x => `<span class="chip">${x}</span>`).join(''); }
+function gReset(){ run(async () => { renderG(); $('g-box').innerHTML = ''; $('g-out').innerHTML = ''; say('graph', 'Peta kembali bersih 🗺️. Pilih rumah awal lalu jalankan BFS atau DFS!'); }); }
+function gRun(kind){ run(async () => {
+  const s = $('g-start').value;
+  const done = new Set(), wait = new Set(), edges = new Set(), order = [];
+  gOut(order);
+  if (kind === 'bfs'){
+    const q = [s]; wait.add(s);
+    gBox('Antrean (queue)', q); renderG({wait});
+    say('graph', `🌊 <b>BFS</b> mulai dari <b>${s}</b>. ${s} dimasukkan ke <b>antrean</b>.`);
+    await sleep(900);
+    while (q.length){
+      const u = q.shift(); wait.delete(u);
+      order.push(u); gOut(order); gBox('Antrean (queue)', q);
+      renderG({cur: u, wait, done, edges});
+      const nb = adj[u].filter(v => !done.has(v) && !wait.has(v) && v !== u);
+      say('graph', `Ambil <b>${u}</b> dari depan antrean dan kunjungi. ${nb.length ? `Tetangga baru: <b>${nb.join(', ')}</b>, masukkan ke belakang antrean.` : 'Tidak ada tetangga baru.'}`);
+      await sleep(1000);
+      for (const v of nb){ wait.add(v); q.push(v); edges.add(ekey(u, v)); gBox('Antrean (queue)', q); renderG({cur: u, wait, done, edges}); await sleep(450); }
+      done.add(u); renderG({wait, done, edges});
+    }
+    say('graph', `✅ BFS selesai: <b>${order.join(' → ')}</b>. BFS menyebar <b>melebar</b> seperti riak air: tetangga dekat dulu, baru yang jauh ${O('O(V + E)')}`);
+  } else {
+    const stackView = [];
+    async function dfs(u, from){
+      stackView.push(u); gBox('Tumpukan (stack/rekursi)', stackView);
+      if (from) edges.add(ekey(from, u));
+      order.push(u); gOut(order); wait.add(u);
+      renderG({cur: u, wait, done, edges});
+      say('graph', `🕳️ Kunjungi <b>${u}</b>${from ? ` (datang dari ${from})` : ''}. Sekarang cari tetangga yang belum dikunjungi, lalu masuk <b>sedalam mungkin</b>.`);
+      await sleep(1000);
+      for (const v of adj[u]){
+        if (!wait.has(v) && !done.has(v)){ await dfs(v, u); renderG({cur: u, wait, done, edges}); say('graph', `↩️ Kembali (backtrack) ke <b>${u}</b>, cek tetangga lainnya.`); await sleep(700); }
+      }
+      wait.delete(u); done.add(u); stackView.pop(); gBox('Tumpukan (stack/rekursi)', stackView);
+      renderG({wait, done, edges});
+    }
+    await dfs(s, null);
+    say('graph', `✅ DFS selesai: <b>${order.join(' → ')}</b>. DFS masuk <b>sedalam mungkin</b> dulu, baru mundur, seperti menjelajah labirin ${O('O(V + E)')}`);
+  }
+});}
+renderG();
+</script>
+</body>
+</html>
