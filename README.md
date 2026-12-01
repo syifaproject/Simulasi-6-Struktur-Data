@@ -4,7 +4,7 @@ Animasi interaktif untuk memahami cara kerja **Array, Linked List, Stack, Queue,
 
 🔗 **Coba langsung:** https://syifaproject.github.io/Simulasi-6-Struktur-Data/
 
-![Tampilan Dunia Struktur Data](assets/preview.png)
+![Tampilan Dunia Struktur Data](preview.png)
 
 ---
 
